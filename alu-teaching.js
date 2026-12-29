@@ -5,22 +5,25 @@ const INPUTS = ["A1", "A0", "B1", "B0", "Q1", "Q0"];
 const PALETTE = {
   "+5 V": "#e24043", "Ground": "#161b26", "Operand": "#087b91",
   "Selector": "#3660df", "Decoder": "#008147", "Adder / data": "#bf5707",
-  "Mux term": "#ac2d78", "ADD carry": "#8f30c8"
+  "Mux term": "#ac2d78", "ADD carry": "#8f30c8", "Carry": "#8f30c8"
 };
 
 function gateValue(op, args) {
-  const [a, b] = args;
+  const [a, b, cin] = args;
   switch (op) {
     case "XOR": return a ^ b;
     case "AND": return a & b;
     case "OR": return a | b;
     case "NOT": return 1 - a;
+    case "SUM": return a ^ b ^ cin;
+    case "CARRY": return (a & b) | ((a ^ b) & cin);
+    case "MUX": return args[2 + 2 * a + b];
     default: throw new Error("Unknown gate " + op);
   }
 }
 
-function layers(gates) {
-  const depth = Object.fromEntries([...INPUTS,"GND","VCC"].map(key => [key, 0]));
+function layers(gates, inputs=INPUTS) {
+  const depth = Object.fromEntries([...inputs,"GND","VCC"].map(key => [key, 0]));
   const stages = [];
   for (const g of gates) {
     if (g.args.some(name => !(name in depth))) throw new Error("Missing driver for " + g.output);
@@ -33,18 +36,19 @@ function layers(gates) {
 
 function simulate(spec, switches) {
   const values = {GND:0, VCC:1, ...switches};
-  for (const level of layers(spec.gates)) {
+  for (const level of layers(spec.gates, Object.keys(switches))) {
     for (const g of level) values[g.output] = gateValue(g.op,g.args.map(key => values[key]));
   }
   return values;
 }
 
-function family(net) {
+function family(net, web) {
   if (net === "VCC") return "+5 V";
   if (net === "GND") return "Ground";
   if (/^[AB][01]$/.test(net)) return "Operand";
-  if (/^[Qq]/.test(net)) return "Selector";
-  if (/^D[0-3]$/.test(net)) return "Decoder";
+  if (/^[QqS]/.test(net)) return "Selector";
+  if (web && /^C[12]/.test(net)) return "Carry";
+  if (!web && /^D[0-3]$/.test(net)) return "Decoder";
   if (/^c2/.test(net)) return "ADD carry";
   if (/^[LH]/.test(net)) return "Mux term";
   return "Adder / data";
@@ -70,7 +74,10 @@ if (typeof document !== "undefined") {
   const $=id=>document.getElementById(id);
   const svg=$("circuit");
   const xCol=col=>135+(col-1)*16.35;
-  const boardY={A:194,B:634};
+  const boardY=web?{bb:237}:{A:194,B:634};
+  const ops=web?["ADD","SUB","AND","XOR"]:OPS;
+  const inputs=web?["A1","A0","B1","B0","S1","S0"]:INPUTS;
+  const carry=web?"C2":"c2",carryLabel=web?"C2 · arithmetic carry":"c2 · ADD carry";
   const rowY={a:-63,b:-48,c:-33,d:-18,e:-3,f:25,g:40,h:55,i:70,j:85};
   const railY={"t+":-113,"t-":-95,"b+":123,"b-":105,tp:-113,tn:-95,bp:123,bn:105};
   const loc=new Map([["Supply:+",[44,104]],["Supply:-",[44,134]],
@@ -80,7 +87,7 @@ if (typeof document !== "undefined") {
   let switches = {...(spec.defaults || {A1:1,A0:1,B1:0,B0:1,Q1:0,Q0:0})};
   let values=simulate(spec,switches);
   let pending=[],timer=null,stepMode=false;
-  const stages=layers(spec.gates);
+  const stages=layers(spec.gates,inputs);
   const wireNodes=[];
 
   function shape(tag,attrs={},parent=svg){
@@ -118,7 +125,7 @@ if (typeof document !== "undefined") {
     const y=boardY[b], white="#edf2f5";
     boardRect(110,y-129,1066,270,white,svg,{stroke:"#b1c2cd","stroke-width":2});
     boardRect(120,y+6,1044,10,"#adbeca");
-    text(120,y-141,b==="A"?"BOARD A  ·  CALCULATION":"BOARD B  ·  SELECTION",{fill:"#dff3fa","font-size":16,"font-weight":750});
+    text(120,y-141,web?"FOUR-CHIP ALU":b==="A"?"BOARD A  ·  CALCULATION":"BOARD B  ·  SELECTION",{fill:"#dff3fa","font-size":16,"font-weight":750});
     for(const [row,offset] of Object.entries(rowY)) {
       text(119,y+offset+3,row,{"text-anchor":"middle","font-size":9});
       for(let i=1;i<=63;i++) shape("rect",{x:xCol(i)-2.5,y:y+offset-2.5,width:5,height:5,rx:1,fill:"#677f8d"});
@@ -137,7 +144,8 @@ if (typeof document !== "undefined") {
     }
   }
 
-  drawBoard("A");drawBoard("B");
+  if(web) drawBoard("bb");
+  else {drawBoard("A");drawBoard("B");}
   const wiresLayer=shape("g");
   const hardware=shape("g");
   const junctions=shape("g",{"pointer-events":"none"});
@@ -145,7 +153,40 @@ if (typeof document !== "undefined") {
   text(23,110,"+5 V",{fill:"#ff9a97","font-weight":700},hardware);
   text(23,137,"GND",{fill:"#eaf3fb"},hardware);
 
-  for(const [name,chip] of Object.entries(spec.chips)){
+  if(web){
+    const y=boardY.bb;
+    for(const part of spec.parts){
+      const x=135+(part.left-12)*16.35/9.6, name=part.id;
+      if(part.type.startsWith("chip-")){
+        const label=part.type.slice(5).toUpperCase();
+        const count=["74HC283","74HC153"].includes(label)?16:14;
+        const half=count/2, width=(half-1)*16.35+9;
+        boardRect(x-4,y+1,width,20,"#202d3b",hardware,{rx:4});
+        text(x+width/2-4,y+15,name+" · "+label,{fill:"#f1f8fb","text-anchor":"middle","font-size":10},hardware);
+        for(let pin=1;pin<=count;pin++){
+          const bottom=pin<=half, xp=x+(bottom?pin-1:count-pin)*16.35;
+          loc.set(name+":"+(count===14?pinFor(pin):"P"+pin),[xp,y+(bottom?21:1)]);
+        }
+      }
+      if(part.type==="wokwi-slide-switch"){
+        for(let pin=1;pin<=3;pin++) loc.set(name+":"+pin,[x+(pin-1)*16.35,57]);
+        boardRect(x-5,41,43,16,"#32617b",hardware,{rx:4});
+        text(x+16,36,name,{"text-anchor":"middle",fill:"#dff3fa"},hardware);
+      }
+      if(part.type==="wokwi-led"){
+        const [cx,cy]=[x,428];
+        loc.set(name+":A",[cx-7,cy-7]);loc.set(name+":C",[cx+7,cy-7]);
+        ledGlyphs.set(name,shape("circle",{cx,cy,r:8,fill:"#566577",stroke:"#273b4d","stroke-width":1.8},hardware));
+        text(cx,450,name,{"text-anchor":"middle",fill:"#dff3fa"},hardware);
+      }
+      if(part.type==="wokwi-resistor"){
+        loc.set(name+":1",[x-13,396]);loc.set(name+":2",[x+13,396]);
+        boardRect(x-13,391,26,10,"#e2af77",hardware,{rx:2,stroke:"#67482f"});
+      }
+    }
+  }
+
+  for(const [name,chip] of Object.entries(spec.chips??{})){
     const x=xCol(chip.column), y=boardY[chip.board];
     const bodyWidth=106;
     boardRect(x-4,y+1,bodyWidth,20,"#202d3b",hardware,{rx:4});
@@ -161,7 +202,7 @@ if (typeof document !== "undefined") {
     }
   }
 
-  for(const part of spec.components){
+  for(const part of spec.components??[]){
     const ports=part.ports.map(ref=>{
       const [b,h]=ref.split(":");const row=h[0],col=Number(h.slice(1));
       return [xCol(col),boardY[b]+rowY[row]];
@@ -217,7 +258,7 @@ if (typeof document !== "undefined") {
   spec.wires.forEach((w,i)=>{
     const a=point(w.start),b=point(w.end);
     if(a[0]===b[0]&&a[1]===b[1])return; // Virtual component leads on coincident terminals remain listed.
-    const color=PALETTE[family(w.net)], d=route(w,i,a,b);
+    const color=PALETTE[family(w.net,web)], d=route(w,i,a,b);
     const g=shape("g",{class:"wire","data-state":0},wiresLayer);
     shape("path",{d,class:"wire-outline"},g);
     shape("path",{d,class:"wire-line",stroke:color},g);
@@ -230,6 +271,7 @@ if (typeof document !== "undefined") {
   });
 
   for(const [label,color] of Object.entries(PALETTE)){
+    if(!spec.wires.some(w=>family(w.net,web)===label))continue;
     const n=document.createElement("span"), c=document.createElement("i");
     c.style.setProperty("--swatch",color);n.append(c,document.createTextNode(label));$("legend").append(n);
   }
@@ -238,14 +280,14 @@ if (typeof document !== "undefined") {
   $("focus").addEventListener("change",e=>focus(e.target.value));
   $("reset").addEventListener("click",()=>focus(""));
   const controls={};
-  INPUTS.forEach(name=>{
+  inputs.forEach(name=>{
     const button=document.createElement("button"), value=document.createElement("strong");
     button.className="switch";button.type="button";button.append(name,value);
     button.addEventListener("click",()=>setInputs({...switches,[name]:1-switches[name]},name));
     $("switches").append(button);controls[name]={button,value};
   });
   const displays={};
-  for (const label of ["Operation","Y1 Y0","c2 · ADD carry"]){
+  for (const label of ["Operation","Y1 Y0",carryLabel]){
     const out=document.createElement("output"), strong=document.createElement("strong");
     out.append(label+"  ",strong);$("outputs").append(out);displays[label]=strong;
   }
@@ -270,7 +312,13 @@ if (typeof document !== "undefined") {
     area.append(h);
     if(driver){
       const equation=document.createElement("p");
-      const expression=driver.op==="NOT"?"NOT "+driver.args[0]:driver.args.join(" "+driver.op+" ");
+      const [a,b,c,...data]=driver.args;
+      const expression={
+        NOT:"NOT "+a,
+        SUM:[a,b,c].join(" XOR "),
+        CARRY:`carry of ${a} + ${b} + ${c}`,
+        MUX:`MUX(${[c,...data].join(", ")}), selected by ${a} ${b}`
+      }[driver.op]??driver.args.join(" "+driver.op+" ");
       equation.textContent=`${driver.pin} drives ${name} = ${expression}.`;
       area.append(equation);
     }
@@ -299,11 +347,11 @@ if (typeof document !== "undefined") {
       button.setAttribute("aria-pressed",!!switches[name]);
       button.setAttribute("aria-label",name+" "+switches[name]);
     }
-    const q=switches.Q1*2+switches.Q0;
-    displays.Operation.textContent=OPS[q];
+    const q=2*switches[inputs[4]]+switches[inputs[5]];
+    displays.Operation.textContent=ops[q];
     displays["Y1 Y0"].textContent=`${values.Y1}${values.Y0}`;
-    displays["c2 · ADD carry"].textContent=values.c2;
-    for(const [led,glyph] of ledGlyphs)glyph.setAttribute("fill",values[led]?(led==="c2"?"#ffe05c":"#55f9bb"):"#566577");
+    displays[carryLabel].textContent=values[carry];
+    for(const [led,glyph] of ledGlyphs)glyph.setAttribute("fill",values[led]?(led===carry?"#ffe05c":"#55f9bb"):"#566577");
     const transitions = new Set(changed);
     for(const {w,g,d} of wireNodes){
       g.querySelector(".pulse")?.remove();
@@ -335,7 +383,7 @@ if (typeof document !== "undefined") {
   }
   function setInputs(next,label){
     clearTimeout(timer);
-    const changed=INPUTS.filter(key=>next[key]!==switches[key]);
+    const changed=inputs.filter(key=>next[key]!==switches[key]);
     switches=next;
     Object.assign(values,switches);
     pending=stages.map((level,i)=>({level,index:i+1}));
@@ -344,7 +392,7 @@ if (typeof document !== "undefined") {
     syncButtons();
     if(!stepMode)timer=setTimeout(advance,390);
   }
-  $("demo").addEventListener("click",()=>setInputs({A1:1,A0:1,B1:0,B0:1,Q1:0,Q0:0},"Load 3 + 1"));
+  $("demo").addEventListener("click",()=>setInputs({A1:1,A0:1,B1:0,B0:1,[inputs[4]]:0,[inputs[5]]:0},"Load 3 + 1"));
   $("follow").addEventListener("click",()=>{
     stepMode=!stepMode;
     clearTimeout(timer);

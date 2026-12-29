@@ -2,17 +2,17 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wokwi ALU Wiring | Hypatia Academy</title><link rel="stylesheet" href="alu-teaching.css">
 <script defer src="alu-teaching-data.js"></script><script defer src="alu-teaching.js"></script></head>
-<body data-mode="wokwi"><header><div class="topbar"><a class="brand" href="multiplexer.html">Hypatia Academy</a><nav aria-label="Related lessons"><a href="alu-breadboard.html">Assembly wiring</a><a href="https://wokwi.com/projects/484675731671668737">Open live Wokwi ↗</a></nav></div>
-<div class="hero"><h1>Wokwi ALU Wiring</h1><p>Explore the live Wokwi project’s exact pin, socket, and jumper connections.</p></div></header>
-<main><p>This wiring lesson uses the earlier ADD/XOR/AND/OR circuit. For the current ALU, open the <a href="multiplexer.html">ADD/SUB/AND/XOR simulator</a> or the <a href="https://github.com/werowe/hypatia_lab/tree/main/chips/shared_alu">four-chip wiring lesson</a>.</p><section class="control-card" aria-label="Circuit controls">
+<body data-mode="wokwi"><header><div class="topbar"><a class="brand" href="multiplexer.html">Hypatia Academy</a><nav aria-label="Related lessons"><a href="alu-breadboard.html">Assembly wiring</a><a href="https://wokwi.com/projects/484675731671668737">Earlier public Wokwi ↗</a></nav></div>
+<div class="hero"><h1>Wokwi ALU Wiring</h1><p>Trace the four-chip ADD, SUB, AND, and XOR circuit from the Wokwi netlist.</p></div></header>
+<main><section class="control-card" aria-label="Circuit controls">
 <div id="switches" class="switches"></div><div class="outputs" id="outputs" aria-live="polite"></div>
 <div class="toolbar"><button id="demo" type="button">Load 3 + 1</button><button id="follow" type="button" aria-pressed="false">Pause at each gate layer</button><button id="next" type="button" disabled>Next layer</button><span id="phase" role="status"></span></div>
 </section>
 <section class="diagram-card" aria-label="Breadboard wiring"><div class="diagram-header"><h2>Trace a signal</h2><label for="focus">Signal</label><select id="focus" aria-label="Signal"><option value="">All signals</option></select><button id="reset" type="button" disabled>Clear focus</button></div>
 <div id="legend" class="legend"></div>
 <div id="details" class="details" aria-live="polite"></div>
-<div class="workspace" tabindex="0" aria-label="Scrollable wiring diagram"><svg id="circuit" viewBox="0 0 1280 800" role="img" aria-labelledby="diagram-title"><title id="diagram-title">Exact two-board socket and wire layout</title></svg></div>
-<p class="diagram-note">Select a wire or a signal to see its endpoints. Moving highlights show how a logic change propagates. LOW is 0 and HIGH is 1. The animation slows down digital logic changes for teaching.</p>
+<div class="workspace" tabindex="0" aria-label="Scrollable wiring diagram"><svg id="circuit" viewBox="0 0 1280 475" role="img" aria-labelledby="diagram-title"><title id="diagram-title">Four-chip Wokwi breadboard socket and wire layout</title></svg></div>
+<p class="diagram-note">Select a wire or a signal to see its endpoints. The purple C₂ lead bypasses the multiplexer. The original public Wokwi URL still shows the earlier circuit. LOW is 0 and HIGH is 1. The animation slows down digital logic changes for teaching.</p>
 </section></main>
-<footer><a href="https://github.com/werowe/hypatia_lab/blob/main/chips/everycircuit_tinkercad_2bit_alu.md">2-bit ALU lesson</a> · <a href="https://github.com/werowe/hypatia_lab/blob/main/chips/wokwi_2bit_alu/wiring.csv">Wokwi wiring table</a></footer>
+<footer><a href="https://github.com/werowe/hypatia_lab/blob/main/chips/shared_alu/README.md">2-bit ALU lesson</a> · <a href="https://github.com/werowe/hypatia_lab/blob/main/chips/shared_alu/wiring.csv">Wokwi wiring table</a></footer>
 </body></html>
