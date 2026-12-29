@@ -103,7 +103,7 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
 <div class="diagram-grid">
   <section class="panel">
     <div class="panel-head"><h2>Four operations, one output</h2><span class="legend"><i></i>Selected path (not logic 1)</span></div>
-    <svg id="circuit" viewBox="0 0 860 480" role="img" aria-label="Two-bit addition, subtraction, AND and XOR circuits feed a four-input multiplexer. Two selector lines determine which result reaches the output. The addition carry-out C2 travels on a separate wire above the multiplexer.">
+    <svg id="circuit" viewBox="0 0 860 480" role="img" aria-label="One shared adder-subtractor, bitwise AND and bitwise XOR feed a dual four-input multiplexer. The arithmetic carry-out C2 bypasses the multiplexer.">
       <text x="54" y="20" text-anchor="middle" class="label">A</text>
       <rect x="25" y="33" width="58" height="32" rx="5" class="tag"/><text id="svg-a" x="54" y="50" text-anchor="middle" class="mono"/>
       <text x="132" y="20" text-anchor="middle" class="label">B</text>
@@ -112,11 +112,11 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
       <path d="M44 76 l20 -8 M122 76 l20 -8" class="wire"/><text x="73" y="80" class="small">2</text><text x="151" y="80" class="small">2</text>
       <g id="operation-rows"></g>
       <g id="carry-bypass">
-        <path id="svg-carry-wire" d="M317 88 H338 V30 H772" class="carry"/>
+        <path id="svg-carry-wire" d="M317 88 H328 V30 H772" class="carry"/>
         <text id="svg-carry-label" x="540" y="15" text-anchor="middle" class="small carry-value">C₂ carry-out · bypasses MUX</text>
         <rect id="svg-carry-box" x="772" y="12" width="72" height="36" rx="6" class="tag" style="stroke:var(--amber)"/>
         <text id="svg-carry-value" x="808" y="30" text-anchor="middle" class="mono carry-value"/>
-        <text x="808" y="60" class="small" text-anchor="middle">ADD only</text>
+        <text x="808" y="60" class="small" text-anchor="middle">Raw arithmetic carry</text>
       </g>
       <path d="M580 78 L685 151 V344 L580 417 Z" class="symbol" style="fill:#0b283e"/>
       <path id="mux-path" d="" class="highlight"/>
@@ -134,7 +134,7 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
     <p class="explain" id="operation-explain" aria-live="polite"></p>
   </section>
   <section class="panel add-panel">
-    <div class="panel-head"><h2 id="arithmetic-title">Inside the ADD circuit</h2></div>
+    <div class="panel-head"><h2 id="arithmetic-title">Inside the shared adder-subtractor</h2></div>
     <p class="subtitle" id="arithmetic-subtitle">Two full adders, linked by a carry wire</p>
     <svg id="arithmetic-diagram" viewBox="0 0 440 335" role="img" aria-label="Two full adders linked by a carry wire.">
       <text x="111" y="20" text-anchor="middle" class="small">LOW BIT</text><text x="328" y="20" text-anchor="middle" class="small">HIGH BIT</text>
@@ -142,13 +142,12 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
         <text x="80" y="45" text-anchor="middle" class="label">A₀</text><text x="138" y="45" text-anchor="middle" class="label">B₀</text>
         <rect x="65" y="57" width="30" height="29" rx="4" class="tag"/><rect x="123" y="57" width="30" height="29" rx="4" class="tag"/>
         <text id="fa-a0" x="80" y="72" class="mono" text-anchor="middle"/><text id="fa-b0" x="138" y="72" class="mono" text-anchor="middle"/>
-        <path d="M80 86 V155" class="wire"/><path id="direct-b0" d="M138 86 V155" class="wire"/>
-        <g id="invert-b0" style="display:none">
-          <path d="M138 86 V98 M138 124 V155" class="wire"/>
-          <path d="M128 98 H148 L138 117 Z" class="symbol"/>
-          <circle cx="138" cy="120" r="3.5" class="symbol"/>
-          <text x="155" y="106" class="small">NOT</text>
-          <text id="fa-inverted-b0" x="148" y="140" class="mono carry-value"/>
+        <path d="M80 86 V155" class="wire"/><g>
+          <path d="M138 86 V101 M138 126 V155 M150 114 H175" class="wire"/>
+          <rect x="126" y="101" width="24" height="25" rx="4" class="symbol"/>
+          <text x="138" y="114" text-anchor="middle" class="small">⊕</text>
+          <text x="178" y="118" class="small">S₀</text>
+          <text id="fa-inverted-b0" x="150" y="140" class="mono carry-value"/>
         </g>
         <rect x="51" y="155" width="120" height="89" rx="7" class="symbol"/><text x="111" y="184" text-anchor="middle" class="label">FULL</text><text x="111" y="203" text-anchor="middle" class="label">ADDER 0</text>
         <text x="60" y="228" class="small">Cᵢₙ</text><text x="160" y="228" text-anchor="end" class="small">Cₒᵤₜ</text>
@@ -160,13 +159,12 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
         <text x="299" y="45" text-anchor="middle" class="label">A₁</text><text x="357" y="45" text-anchor="middle" class="label">B₁</text>
         <rect x="284" y="57" width="30" height="29" rx="4" class="tag"/><rect x="342" y="57" width="30" height="29" rx="4" class="tag"/>
         <text id="fa-a1" x="299" y="72" class="mono" text-anchor="middle"/><text id="fa-b1" x="357" y="72" class="mono" text-anchor="middle"/>
-        <path d="M299 86 V155" class="wire"/><path id="direct-b1" d="M357 86 V155" class="wire"/>
-        <g id="invert-b1" style="display:none">
-          <path d="M357 86 V98 M357 124 V155" class="wire"/>
-          <path d="M347 98 H367 L357 117 Z" class="symbol"/>
-          <circle cx="357" cy="120" r="3.5" class="symbol"/>
-          <text x="374" y="106" class="small">NOT</text>
-          <text id="fa-inverted-b1" x="367" y="140" class="mono carry-value"/>
+        <path d="M299 86 V155" class="wire"/><g>
+          <path d="M357 86 V101 M357 126 V155 M369 114 H394" class="wire"/>
+          <rect x="345" y="101" width="24" height="25" rx="4" class="symbol"/>
+          <text x="357" y="114" text-anchor="middle" class="small">⊕</text>
+          <text x="397" y="118" class="small">S₀</text>
+          <text id="fa-inverted-b1" x="369" y="140" class="mono carry-value"/>
         </g>
         <rect x="269" y="155" width="120" height="89" rx="7" class="symbol"/><text x="329" y="184" text-anchor="middle" class="label">FULL</text><text x="329" y="203" text-anchor="middle" class="label">ADDER 1</text>
         <text x="278" y="228" class="small">Cᵢₙ</text><text x="379" y="228" class="small" text-anchor="end">Cₒᵤₜ</text>
@@ -178,12 +176,13 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
       <text x="220" y="216" text-anchor="middle" class="small">C₁</text>
       <path id="carry-out-wire" d="M389 198 H429" class="carry"/><text x="420" y="183" class="small" text-anchor="middle">C₂</text><text id="fa-c2" x="420" y="216" text-anchor="middle" class="mono carry-value"/>
     </svg>
-    <div class="equation"><span class="number" id="equation-input"></span><span class="equals">=</span><span class="number"><b id="equation-carry"></b><span id="equation-sum"></span></span></div>
+    <svg id="logic-diagram" viewBox="0 0 440 250" role="img" style="display:none"></svg>
+    <div class="equation" id="arithmetic-equation"><span class="number" id="equation-input"></span><span class="equals">=</span><span class="number"><b id="equation-carry"></b><span id="equation-sum"></span></span></div>
     <p class="add-note" id="carry-explain"></p>
     <div class="selection-status" id="add-status"></div>
   </section>
 </div>
-<footer><span>Click any bit to toggle it. All four circuits compute in parallel.</span><span id="test-status" role="status"></span></footer>
+<footer><span>Click any bit to toggle it. ADD and SUB reuse the same arithmetic circuit.</span><span id="test-status" role="status"></span></footer>
 <details id="test-details"><summary>Verification results</summary><pre id="test-report"></pre></details>
 </main>
 <script>
@@ -198,19 +197,15 @@ function fullAdder(a,b,cin){
 }
 function evaluate(a,b,s1,s0){
   const a0=a&1,a1=(a>>1)&1,b0=b&1,b1=(b>>1)&1;
-  const low=fullAdder(a0,b0,0),high=fullAdder(a1,b1,low.carry);
+  // S0 controls B conditioning and C0. The arithmetic output is unused when S1 is 1.
+  const low=fullAdder(a0,b0^s0,s0),high=fullAdder(a1,b1^s0,low.carry);
   const sum=(high.sum<<1)|low.sum;
-  // Subtraction is A + inverted B + 1, keeping the low two bits.
-  const subLow=fullAdder(a0,b0^1,1),subHigh=fullAdder(a1,b1^1,subLow.carry);
-  const difference=(subHigh.sum<<1)|subLow.sum;
-  const results=[sum,difference,a&b,a^b];
+  const results=[sum,sum,a&b,a^b];
   const selector=(s1<<1)|s0;
-  // Two identical 4:1 multiplexers, one for each output bit.
-  // Each selector minterm enables exactly one operation.
   const enables=[(1-s1)&(1-s0),(1-s1)&s0,s1&(1-s0),s1&s0];
   const muxBit=k=>results.reduce((out,r,i)=>out|(((r>>k)&1)&enables[i]),0);
   const y=(muxBit(1)<<1)|muxBit(0);
-  return {low,high,sum,subLow,subHigh,difference,results,selector,enables,y,carry:enables[0]?high.carry:null};
+  return {low,high,sum,results,selector,enables,y,carry:high.carry};
 }
 let state={a1:0,a0:1,b1:1,b0:1,s1:0,s0:0};
 const getInputs=()=>({a:(state.a1<<1)|state.a0,b:(state.b1<<1)|state.b0,s1:state.s1,s0:state.s0});
@@ -219,15 +214,18 @@ function gateShape(i,y){
   // The arithmetic blocks operate on both bits; logic gates act bit by bit.
   if(i===2)return '<path class="symbol" d="M248 '+(y-28)+' H283 A28 28 0 0 1 283 '+(y+28)+' H248 Z"/>';
   if(i===3)return '<path class="wire" d="M240 '+(y-28)+' Q258 '+y+' 240 '+(y+28)+'"/>'+'<path class="symbol" d="M248 '+(y-28)+' Q285 '+(y-29)+' 317 '+y+' Q285 '+(y+29)+' 248 '+(y+28)+' Q269 '+y+' 248 '+(y-28)+' Z"/>';
-  return '<rect x="248" y="'+(y-28)+'" width="69" height="56" rx="5" class="symbol"/><text x="282.5" y="'+y+'" text-anchor="middle" style="font-size:25px;font-weight:650">'+(i===0?"+":"−")+'</text>';
+  return '<rect x="248" y="'+(y-28)+'" width="69" height="56" rx="5" class="symbol"/><text x="282.5" y="'+y+'" text-anchor="middle" style="font-size:25px;font-weight:650">'+"±"+'</text>';
 }
 $("operation-rows").innerHTML=rowY.map((y,i)=>{
+  if(i===1)return '<g id="row-1"><path d="M338 106 V205 H580" class="wire bus"/><circle cx="338" cy="106" r="3.5" class="junction"/>'+
+    '<text x="350" y="188" class="small">Same arithmetic bus</text>'+
+    '<text x="568" y="192" text-anchor="end" class="small">01</text></g>';
   const pinX=i===3?255:248;
   return '<g id="row-'+i+'">'+
   '<path d="M54 '+(y-12)+' H'+pinX+' M132 '+(y+12)+' H'+pinX+'" class="wire bus"/>'+
   '<circle cx="54" cy="'+(y-12)+'" r="3.5" class="junction"/><circle cx="132" cy="'+(y+12)+'" r="3.5" class="junction"/>'+
   gateShape(i,y)+
-  '<text x="282" y="'+(y-38)+'" class="opname label" text-anchor="middle">'+names[i]+'</text>'+
+  '<text x="282" y="'+(y-38)+'" class="opname label" text-anchor="middle">'+(i===0?'Shared ADD / SUB':names[i])+'</text>'+
   '<path d="M'+(i===2?311:317)+' '+y+' H580" class="wire bus"/>'+
   '<rect x="358" y="'+(y-17)+'" width="56" height="34" rx="5" class="tag"/><text x="386" y="'+y+'" id="result-'+i+'" text-anchor="middle" class="mono"/>'+
   '<text x="568" y="'+(y-13)+'" text-anchor="end" class="small">'+bits(i)+'</text>'+
@@ -246,31 +244,43 @@ function render(){
   $("carry-bypass").style.opacity=r.carry===null?".55":"1";
   $("svg-a").textContent=bits(a);$("svg-b").textContent=bits(b);$("svg-y").textContent=bits(r.y);
   $("svg-s1").textContent=s1;$("svg-s0").textContent=s0;
-  for(let i=0;i<4;i++){ $("row-"+i).classList.toggle("selected",i===r.selector);$("result-"+i).textContent=bits(r.results[i]);}
+  for(let i=0;i<4;i++) $("row-"+i).classList.toggle("selected",i===r.selector || (i===0 && r.selector===1));
+  for(const i of [0,2,3]) $("result-"+i).textContent=bits(r.results[i]);
   $("mux-path").setAttribute("d","M580 "+rowY[r.selector]+" L685 247");
-  const subtract=r.selector===1;
-  const low=subtract?r.subLow:r.low,high=subtract?r.subHigh:r.high;
-  $("arithmetic-title").textContent=subtract?"Inside the SUB circuit":"Inside the ADD circuit";
-  $("arithmetic-subtitle").textContent=subtract?"A − B = A + NOT B + 1 · invert B and set C₀ = 1":"Two full adders, linked by a carry wire";
-  $("arithmetic-diagram").setAttribute("aria-label",subtract?"Two full adders subtract by inverting both B bits and setting the low-bit carry-in to one.":"Two full adders add A and B with initial carry-in zero.");
-  for(const key of ["a0","a1","b0","b1"])$("fa-"+key).textContent=state[key];
-  for(let i=0;i<2;i++){
-    $("direct-b"+i).style.display=subtract?"none":"";
-    $("invert-b"+i).style.display=subtract?"":"none";
-    $("fa-inverted-b"+i).textContent=state["b"+i]^1;
-    $("fa-result-label"+i).textContent=(subtract?"Diff":"Sum")+(i===0?"₀":"₁");
+  const {low,high}=r, logic=Boolean(s1);
+  const op=names[r.selector], mode=s0?"SUB":"ADD";
+  $("arithmetic-title").textContent=logic?"Inside "+op:"Inside the shared adder-subtractor";
+  $("arithmetic-subtitle").textContent=logic?"One gate per bit pair":"B′ = B XOR S₀ · C₀ = S₀ · "+mode+" mode";
+  $("arithmetic-diagram").style.display=logic?"none":"";
+  $("arithmetic-equation").style.display=logic?"none":"";
+  $("logic-diagram").style.display=logic?"":"none";
+  if(logic){
+    $("logic-diagram").setAttribute("aria-label",op+" gates for the low and high bit pairs");
+    $("logic-diagram").innerHTML=[0,1].map(i=>{
+      const x=110+220*i, y=100, bit=i===0?"₀":"₁";
+      const shape=gateShape(r.selector,y).replaceAll(/(248|283|240|258|285|317|269)/g,n=>Number(n)-282+x);
+      const outputX=x+(r.selector===2?29:35);
+      return '<path class="wire" d="M'+(x-66)+' 88 H'+(x-29)+' M'+(x-66)+' 112 H'+(x-29)+
+        ' M'+outputX+' 100 H'+(x+57)+' V173"/>'+
+        '<text x="'+(x-66)+'" y="71" class="mono">A'+bit+' = '+state["a"+i]+'</text>'+
+        '<text x="'+(x-66)+'" y="137" class="mono">B'+bit+' = '+state["b"+i]+'</text>'+shape+
+        '<text x="'+x+'" y="156" text-anchor="middle" class="label">'+op+'</text>'+
+        '<text x="'+(x+57)+'" y="195" text-anchor="middle" class="mono">Y'+bit+' = '+((r.y>>i)&1)+'</text>';
+    }).join("");
   }
-  $("fa-c0").textContent=subtract?1:0;
+  for(const key of ["a0","a1","b0","b1"]) $("fa-"+key).textContent=state[key];
+  for(let i=0;i<2;i++) $("fa-inverted-b"+i).textContent=state["b"+i]^s0;
+  $("fa-c0").textContent=s0;
   $("fa-s0").textContent=low.sum;$("fa-s1").textContent=high.sum;
   $("fa-c1").textContent=low.carry;$("fa-c2").textContent=high.carry;
   for(const [id,value] of [["carry-wire",low.carry],["carry-arrow",low.carry],["carry-out-wire",high.carry]])
     $(id).setAttribute("class",value?"carry":"carry-cold");
-  $("equation-input").textContent=subtract?bits(a)+" + "+bits(b^3)+" + 1":bits(a)+" + "+bits(b);
-  $("equation-carry").textContent=high.carry;$("equation-sum").textContent=bits(subtract?r.difference:r.sum);
-  $("carry-explain").textContent=low.carry?"Carry C₁ = 1: the low-bit adder sends an extra 1 into the high-bit adder.":"Carry C₁ = 0: the low-bit adder sends no extra 1 into the high-bit adder.";
-  $("add-status").innerHTML=subtract
-    ?"<strong>SUB selected.</strong> "+a+" − "+b+" = "+(a-b)+" in decimal. The MUX forwards "+bits(r.difference)+" (modulo 4). "+(a-b>=-2&&a-b<=1?"As signed two’s complement, this is "+(a-b)+". ":"The exact difference is outside the 2-bit signed range. ")+"C₂ = "+high.carry+" means "+(high.carry?"no borrow":"a borrow")+"; it is not part of the selected result."
-    :r.selector===0?"<strong>ADD selected.</strong> The MUX sends the two sum bits to Y. C₂ is a separate carry-out; together they form the full 3-bit sum.":"<strong>ADD not selected.</strong> Both adders still compute, but their sum and carry are not the selected result.";
+  $("equation-input").textContent=bits(a)+" + "+bits(b^(s0?3:0))+(s0?" + 1":"");
+  $("equation-carry").textContent=high.carry;$("equation-sum").textContent=bits(r.sum);
+  $("carry-explain").textContent=logic?"":"C₁ = "+low.carry+" connects the low-bit adder to the high-bit adder.";
+  $("add-status").textContent=logic?"C₂ still reports the arithmetic circuit in "+mode+" mode. The logic result uses only Y₁ Y₀.":s0
+    ?"A − B = "+(a-b)+". Y is the difference modulo 4. C₂ = "+high.carry+" means "+(high.carry?"no borrow.":"borrow.")
+    :"Read C₂ followed by Y₁ Y₀ for the full unsigned sum.";
   const descriptions=["The two low sum bits pass through the MUX; the amber wire carries C₂ around the MUX to a separate output.","The MUX forwards the two low bits of A − B. For example, −1 appears as 11 in two’s complement.","Each result bit is 1 only when both input bits are 1.","Each result bit is 1 when the input bits differ."];
   $("operation-explain").innerHTML="<strong>"+bits(r.selector)+" → "+names[r.selector]+"</strong> · "+descriptions[r.selector];
   window.currentCircuit={a,b,s1,s0,...r};
@@ -289,12 +299,14 @@ function runTests(){
   }
   for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let sel=0;sel<4;sel++){
     const r=evaluate(a,b,sel>>1,sel&1),expected=[(a+b)%4,(a-b+4)%4,a&b,a^b];
-    const c1=Math.floor(((a%2)+(b%2))/2);
-    check(r.results.every((v,i)=>v===expected[i])&&r.y===expected[sel]&&r.enables.every((v,i)=>v===Number(i===sel))&&r.low.carry===c1&&r.low.sum===((a+b)%2)&&r.high.sum===Math.floor((a+b)%4/2)&&r.high.carry===Math.floor((a+b)/4)&&r.subLow.sum===((a-b+4)&1)&&r.subLow.carry===Math.floor(((a&1)+((b&1)^1)+1)/2)&&r.subHigh.sum===((a-b+4)>>1&1)&&r.subHigh.carry===Number(a>=b)&&r.carry===(sel===0?Math.floor((a+b)/4):null),"A="+bits(a)+" B="+bits(b)+" selector="+bits(sel));
+    const mode=sel&1, conditionedB=b^(mode?3:0);
+    const total=a+conditionedB+mode;
+    const c1=((a&1)+(conditionedB&1)+mode)>>1;
+    check(r.y===expected[sel]&&r.results[0]===r.results[1]&&r.sum===(total&3)&&r.enables.every((v,i)=>v===Number(i===sel))&&r.low.carry===c1&&r.carry===(mode?Number(a>=b):Number(a+b>=4)),"A="+bits(a)+" B="+bits(b)+" selector="+bits(sel));
   }
   $("test-status").textContent=failures.length?failures.length+" failed checks":"✓ "+count+"/"+count+" circuit cases passed";
   $("test-status").className=failures.length?"test-fail":"test-ok";
-  $("test-report").textContent="8 full-adder input combinations (including carry-in).\n64 ALU/MUX combinations: all 16 pairs of 2-bit inputs × all 4 selector settings.\nChecked parallel operation values, selected result, one-hot selector decoding, both addition and subtraction sum bits, carry propagation, final carry, subtraction borrow and carry visibility.\n"+(failures.length?failures.join("\n"):"All "+count+" cases passed.");
+  $("test-report").textContent="8 full-adder input combinations (including carry-in).\n64 ALU/MUX combinations: all 16 pairs of 2-bit inputs × all 4 selector settings.\nChecked the shared arithmetic path, mux output, carry propagation, and subtraction borrow.\n"+(failures.length?failures.join("\n"):"All "+count+" cases passed.");
   return {count,failures};
 }
 window.circuitTestResults=runTests();
