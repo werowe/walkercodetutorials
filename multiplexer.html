@@ -103,7 +103,7 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
 <div class="diagram-grid">
   <section class="panel">
     <div class="panel-head"><h2>Four operations, one output</h2><span class="legend"><i></i>Selected path (not logic 1)</span></div>
-    <svg id="circuit" viewBox="0 0 860 480" role="img" aria-label="Two-bit addition, subtraction, AND and XOR circuits feed a four-input multiplexer. Two selector lines determine which result reaches the output.">
+    <svg id="circuit" viewBox="0 0 860 480" role="img" aria-label="Two-bit addition, subtraction, AND and XOR circuits feed a four-input multiplexer. Two selector lines determine which result reaches the output. The addition carry-out C2 travels on a separate wire above the multiplexer.">
       <text x="54" y="20" text-anchor="middle" class="label">A</text>
       <rect x="25" y="33" width="58" height="32" rx="5" class="tag"/><text id="svg-a" x="54" y="50" text-anchor="middle" class="mono"/>
       <text x="132" y="20" text-anchor="middle" class="label">B</text>
@@ -111,6 +111,13 @@ summary{cursor:pointer;color:var(--white);font-weight:600}pre{white-space:pre-wr
       <path d="M54 65 V404 M132 65 V428" class="wire bus"/>
       <path d="M44 76 l20 -8 M122 76 l20 -8" class="wire"/><text x="73" y="80" class="small">2</text><text x="151" y="80" class="small">2</text>
       <g id="operation-rows"></g>
+      <g id="carry-bypass">
+        <path id="svg-carry-wire" d="M317 88 H338 V30 H772" class="carry"/>
+        <text id="svg-carry-label" x="540" y="15" text-anchor="middle" class="small carry-value">C₂ carry-out · bypasses MUX</text>
+        <rect id="svg-carry-box" x="772" y="12" width="72" height="36" rx="6" class="tag" style="stroke:var(--amber)"/>
+        <text id="svg-carry-value" x="808" y="30" text-anchor="middle" class="mono carry-value"/>
+        <text x="808" y="60" class="small" text-anchor="middle">ADD only</text>
+      </g>
       <path d="M580 78 L685 151 V344 L580 417 Z" class="symbol" style="fill:#0b283e"/>
       <path id="mux-path" d="" class="highlight"/>
       <text x="630" y="54" font-size="16" font-weight="800" text-anchor="middle">4 : 1 MUX</text>
@@ -233,6 +240,10 @@ function render(){
   $("selected-op").textContent=bits(r.selector)+" · "+names[r.selector];
   $("y1").textContent=(r.y>>1)&1;$("y0").textContent=r.y&1;$("y-dec").textContent=(r.selector===1?"unsigned ":"decimal ")+r.y;
   $("carry-display").textContent=r.carry===null?"—":String(r.carry);
+  $("svg-carry-value").textContent=r.carry===null?"—":String(r.carry);
+  $("svg-carry-wire").setAttribute("class",r.carry===null?"carry-cold":"carry");
+  $("svg-carry-box").style.stroke=r.carry===null?"var(--edge)":"var(--amber)";
+  $("carry-bypass").style.opacity=r.carry===null?".55":"1";
   $("svg-a").textContent=bits(a);$("svg-b").textContent=bits(b);$("svg-y").textContent=bits(r.y);
   $("svg-s1").textContent=s1;$("svg-s0").textContent=s0;
   for(let i=0;i<4;i++){ $("row-"+i).classList.toggle("selected",i===r.selector);$("result-"+i).textContent=bits(r.results[i]);}
@@ -260,7 +271,7 @@ function render(){
   $("add-status").innerHTML=subtract
     ?"<strong>SUB selected.</strong> "+a+" − "+b+" = "+(a-b)+" in decimal. The MUX forwards "+bits(r.difference)+" (modulo 4). "+(a-b>=-2&&a-b<=1?"As signed two’s complement, this is "+(a-b)+". ":"The exact difference is outside the 2-bit signed range. ")+"C₂ = "+high.carry+" means "+(high.carry?"no borrow":"a borrow")+"; it is not part of the selected result."
     :r.selector===0?"<strong>ADD selected.</strong> The MUX sends the two sum bits to Y. C₂ is a separate carry-out; together they form the full 3-bit sum.":"<strong>ADD not selected.</strong> Both adders still compute, but their sum and carry are not the selected result.";
-  const descriptions=["The two low sum bits pass through the MUX; the final carry-out is shown separately.","The MUX forwards the two low bits of A − B. For example, −1 appears as 11 in two’s complement.","Each result bit is 1 only when both input bits are 1.","Each result bit is 1 when the input bits differ."];
+  const descriptions=["The two low sum bits pass through the MUX; the amber wire carries C₂ around the MUX to a separate output.","The MUX forwards the two low bits of A − B. For example, −1 appears as 11 in two’s complement.","Each result bit is 1 only when both input bits are 1.","Each result bit is 1 when the input bits differ."];
   $("operation-explain").innerHTML="<strong>"+bits(r.selector)+" → "+names[r.selector]+"</strong> · "+descriptions[r.selector];
   window.currentCircuit={a,b,s1,s0,...r};
 }
